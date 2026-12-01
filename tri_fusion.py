@@ -324,3 +324,177 @@ if __name__ == "__main__":
 
     #i = int(input("Quel jeu souhaitez-vous afficher ? (saisir son indice, pas son id) > "))
     #afficher_fiche(L2.acces(i).valeur)
+
+def comparer_ids(e1, e2):
+    return e1["id_jeu"] - e2["id_jeu"]
+
+
+def comparer_annees(e1, e2):
+    return e1["annee"] - e2["annee"]
+
+
+def comparer_mois(e1, e2):
+    return e1["mois"] - e2["mois"]
+
+
+def comparer_noms(e1, e2):
+    nom1 = e1["nom_jeu"].lower()
+    nom2 = e2["nom_jeu"].lower()
+
+    if nom1 < nom2:
+        return -1
+    elif nom1 > nom2:
+        return 1
+
+def est_triee(L, fn_comparaison):
+    """Vérifie si une liste Python est triée."""
+
+    for i in range(len(L)-1):
+        if fn_comparaison(L[i], L[i+1]) > 0:
+            return False
+
+    return True
+
+def fusionner(T, d, m, f, fn_comparaison):
+
+    global nb_affectations
+    global nb_comparaisons
+
+    aux = T[d:f+1].copy()
+    nb_affectations += len(aux)
+
+    i = 0
+    j = m - d + 1
+    k = 0
+
+    while i <= m-d and j <= f-d:
+
+        nb_comparaisons += 1
+
+        if fn_comparaison(aux[i], aux[j]) <= 0:
+            T[d+k] = aux[i]
+            i += 1
+        else:
+            T[d+k] = aux[j]
+            j += 1
+
+        nb_affectations += 1
+        k += 1
+
+    while i <= m-d:
+        T[d+k] = aux[i]
+        nb_affectations += 1
+        i += 1
+        k += 1
+
+    while j <= f-d:
+        T[d+k] = aux[j]
+        nb_affectations += 1
+        j += 1
+        k += 1
+def liste_est_triee(L, fn_comparaison):
+    """Vérifie si une liste chaînée est triée."""
+
+    cell = L.tete if hasattr(L, "tete") else L
+
+    while cell is not None and cell.suivant is not None:
+
+        if fn_comparaison(cell.valeur, cell.suivant.valeur) > 0:
+            return False
+
+        cell = cell.suivant
+
+    return True
+def fusionner_listes_chainees_rec(cell1, cell2, fn_comparaison):
+
+    global nb_comparaisons_listes
+    global nb_affectations_listes
+
+    if cell1 is None:
+        return cell2
+
+    if cell2 is None:
+        return cell1
+
+    nb_comparaisons_listes += 1
+
+    if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+
+        cell1.suivant = fusionner_listes_chainees_rec(
+            cell1.suivant, cell2, fn_comparaison
+        )
+        nb_affectations_listes += 1
+        return cell1
+
+    else:
+
+        cell2.suivant = fusionner_listes_chainees_rec(
+            cell1, cell2.suivant, fn_comparaison
+        )
+        nb_affectations_listes += 1
+        return cell2
+def fusionner_listes_chainees(cell1, cell2, fn_comparaison):
+
+    global nb_comparaisons_listes
+    global nb_affectations_listes
+
+    if cell1 is None:
+        return cell2
+
+    if cell2 is None:
+        return cell1
+
+    nb_comparaisons_listes += 1
+
+    if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+        tete = cell1
+        cell1 = cell1.suivant
+    else:
+        tete = cell2
+        cell2 = cell2.suivant
+
+    fin = tete
+
+    while cell1 is not None and cell2 is not None:
+
+        nb_comparaisons_listes += 1
+
+        if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+            fin.suivant = cell1
+            cell1 = cell1.suivant
+        else:
+            fin.suivant = cell2
+            cell2 = cell2.suivant
+
+        nb_affectations_listes += 1
+        fin = fin.suivant
+
+    if cell1 is not None:
+        fin.suivant = cell1
+        nb_affectations_listes += 1
+
+    elif cell2 is not None:
+        fin.suivant = cell2
+        nb_affectations_listes += 1
+
+    return tete
+return fusionner_listes_chainees_rec(gauche,droite,fn_comparaison)
+return fusionner_listes_chainees(gauche,droite,fn_comparaison)
+ taille = 10000
+    L = init_list_aleatoire(taille)
+
+    print("Liste initialement triée ?",
+          est_triee(L, comparer_generique))
+
+    nb_affectations = 0
+    nb_comparaisons = 0
+
+    tri_fusion(L, 0, len(L)-1, comparer_generique)
+
+    print("Nombre d'affectations :", nb_affectations)
+    print("Nombre de comparaisons :", nb_comparaisons)
+
+    print("Liste triée après le tri ?",
+          est_triee(L, comparer_generique))
+
+    benchmark(L, "liste d'entiers", taille, 20)

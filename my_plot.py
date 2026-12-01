@@ -34,3 +34,10 @@ def write_plot(filename, label_x, label_y, titre):
     plt.savefig(fichier)
     print(f"Graphique enregistré dans : {fichier}")
     plt.close()
+
+def afficher_legende_simple(data):
+    print("affichage par callback")
+
+
+def afficher_data_simple(indice, data):
+    print(f"({indice}) {data} ->")
